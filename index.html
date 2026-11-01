@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151c43">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Bitácora de combustible, recorridos y mantenimiento vehicular.">
+<title>Bitácora vehicular | VisionFund</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/estilos.css?v=5-movil">
+<script src="js/app.js?v=6-carga" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./" aria-label="VisionFund, inicio">
+    <img src="imagenes/logo.png" alt="VisionFund">
+  </a>
+  <p class="sidebar-label">CONTROL VEHICULAR</p>
+  <nav aria-label="Secciones">
+  <button type="button" class="nav-button active" data-tab="fuel" aria-pressed="true" aria-controls="panel-fuel"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 6h5v5H7zM15 13h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span class="nav-label">Gasolina</span></button>
+  <button type="button" class="nav-button" data-tab="maintenance" aria-pressed="false" aria-controls="panel-maintenance"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="m14 6 4 4M4 20l7-7a6 6 0 0 0 8-8l-4 4-3-3 4-4a6 6 0 0 0-8 8l-7 7a2 2 0 0 0 3 3Z"/></svg><span class="nav-label">Servicios</span></button>
+  <button type="button" class="nav-button" data-tab="history" aria-pressed="false" aria-controls="panel-history"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M4 5v5h5M4 10a8 8 0 1 1 0 5M12 7v5l3 2"/></svg><span class="nav-label">Historial</span></button>
+  <button type="button" class="nav-button" data-tab="vehicle" aria-pressed="false" aria-controls="panel-vehicle"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="m5 6-2 7v6h3v-3h12v3h3v-6l-2-7H5ZM3 12h18M6 6l1-3h10l1 3M6 14h2m8 0h2"/></svg><span class="nav-label">Mi vehículo</span></button>
+</nav>
+  <div class="sidebar-footer">
+    <span class="plate">HBJ151J</span>
+    <p>Nissan · 2025</p>
+    <small>Julio Cesar Santos Jimenez</small>
+  </div>
+</aside>
+
+<main>
+  <header class="page-header">
+    <div>
+      <img class="mobile-logo" src="imagenes/logo.png" alt="VisionFund">
+      <p class="eyebrow">BITÁCORA VEHICULAR</p>
+      <h1 id="page-title">Registrar gasolina</h1>
+      <p class="subtitle">Combustible y servicios, en un solo lugar.</p>
+    </div>
+    <button id="refresh" class="button secondary" type="button">↻ Actualizar</button>
+  </header>
+
+  <div id="status" class="status" role="status" aria-live="polite">
+    Preparando la bitácora…
+  </div>
+
+  
+
+  
+<section class="stats" aria-label="Resumen y recordatorios">
+  <article>
+    <span>Combustible</span>
+    <strong id="fuel-total">$0.00</strong>
+    <small id="fuel-count">0 cargas registradas</small>
+  </article>
+  <article>
+    <span>Litros cargados</span>
+    <strong id="liters-total">0 L</strong>
+    <small id="distance-total">Sin recorridos calculados</small>
+  </article>
+  <article class="editable-stat">
+    <span>Saldo de la tarjeta</span>
+    <strong id="fund-balance">Cargando…</strong>
+    <small>Disponible actual · todos los gastos nuevos</small>
+    <button type="button" class="stat-edit" data-setting="balance">Actualizar saldo</button>
+  </article>
+  <article class="editable-stat">
+    <span>Próximo servicio</span>
+    <strong id="service-km">Cargando…</strong>
+    <small>Recordatorio manual del kilometraje</small>
+    <button type="button" class="stat-edit" data-setting="service">Editar kilometraje</button>
+  </article>
+</section>
+
+
+  <section id="panel-fuel" class="panel workspace">
+    <article class="card form-card">
+      <div class="card-heading">
+        <span class="marker">01</span>
+        <div>
+          <h2 id="fuel-title">Registrar carga</h2>
+          <p>Los datos del vehículo ya están incluidos.</p>
+        </div>
+      </div>
+
+      <form id="fuel-form">
+        <div class="form-grid">
+          <label class="full">
+            Fecha y hora
+            <div class="date-field">
+              <input type="datetime-local" name="date" required>
+              <button type="button" class="text-button" data-now="fuel">Ahora</button>
+            </div>
+          </label>
+
+          <label class="full">
+            Kilometraje del vehículo <span class="unit">km</span>
+            <input name="odometer" type="number" inputmode="numeric" min="0" max="9999999" step="1" placeholder="Ej. 114000" required>
+          </label>
+
+          <label>
+            Litros cargados <span class="unit">L</span>
+            <input name="liters" type="number" inputmode="decimal" min="0.001" max="10000" step="0.001" placeholder="Ej. 40.500" required>
+          </label>
+
+          <label>
+            Importe total <span class="unit">MXN</span>
+            <input name="cost" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" placeholder="Ej. 980.00" required>
+          </label>
+
+          <label class="check full">
+            <input name="fullTank" type="checkbox">
+            <span>
+              Se llenó el tanque
+              <small>Permite medir el rendimiento entre llenados completos.</small>
+            </span>
+          </label>
+
+          <label class="full">
+            Nota <span class="optional">opcional</span>
+            <textarea name="note" rows="2" maxlength="500" placeholder="Gasolinera, ruta u observaciones"></textarea>
+          </label>
+        </div>
+
+        <p id="fuel-estimate" class="hint">La primera carga será el punto de partida.</p>
+        <p id="fuel-error" class="form-error" role="alert"></p>
+
+        <div class="form-actions">
+          <button class="button primary" type="submit">Guardar carga</button>
+          <button class="button secondary" type="button" data-cancel="fuel" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </article>
+
+    
+  </section>
+
+  <section id="panel-maintenance" class="panel workspace" hidden>
+    <article class="card form-card">
+      <div class="card-heading">
+        <span class="marker">02</span>
+        <div>
+          <h2 id="maintenance-title">Registrar mantenimiento</h2>
+          <p>Anota el kilometraje al llevarlo a servicio.</p>
+        </div>
+      </div>
+
+      <form id="maintenance-form">
+        <div class="form-grid">
+          <label class="full">
+            Fecha y hora
+            <div class="date-field">
+              <input type="datetime-local" name="date" required>
+              <button type="button" class="text-button" data-now="maintenance">Ahora</button>
+            </div>
+          </label>
+
+          <label class="full">
+            Servicio realizado
+            <input name="service" type="text" maxlength="120" placeholder="Ej. Cambio de aceite y filtros" required>
+          </label>
+
+          <label>
+            Kilometraje <span class="unit">km</span>
+            <input name="odometer" type="number" inputmode="numeric" min="0" max="9999999" step="1" required>
+          </label>
+
+          <label>
+            Costo <span class="unit">MXN · opcional</span>
+            <input name="cost" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" placeholder="0.00">
+          </label>
+
+          <label class="full">
+            Nota <span class="optional">opcional</span>
+            <textarea name="note" rows="3" maxlength="500" placeholder="Taller u observaciones del servicio"></textarea>
+          </label>
+        </div>
+
+        <p id="maintenance-error" class="form-error" role="alert"></p>
+
+        <div class="form-actions">
+          <button class="button primary" type="submit">Guardar mantenimiento</button>
+          <button class="button secondary" type="button" data-cancel="maintenance" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </article>
+
+    
+  </section>
+
+  <section id="panel-history" class="panel history-screen" aria-labelledby="history-title" hidden><div class="history-controls"><h2 id="history-title" tabindex="-1">Historial</h2><p>Consulta tus cargas y servicios, o comparte sus comprobantes.</p><div class="history-switch" role="group" aria-label="Tipo de registros"><button type="button" data-history="fuel" aria-pressed="true" aria-controls="history-fuel-panel" class="active">Gasolina</button><button type="button" data-history="maintenance" aria-pressed="false" aria-controls="history-maintenance-panel">Servicios</button></div><div class="period">
+    <label for="month">
+      Periodo de consulta
+      <input type="month" id="month">
+    </label>
+    <button id="all-months" type="button" class="text-button">Ver todo</button>
+    <span id="period-label"></span>
+  </div><p id="data-warning" class="hint" hidden></p></div><div id="history-fuel-panel"><article class="card history-card">
+      <div class="history-heading">
+        <div>
+          <h2>Historial de cargas</h2>
+          <p>Consulta, corrige y comparte tus registros.</p>
+        </div>
+        <button class="text-button" type="button" data-csv="fuel">Exportar CSV</button>
+      </div>
+      <div id="fuel-history" class="history"></div>
+    </article></div><div id="history-maintenance-panel" hidden><article class="card history-card">
+      <div class="history-heading">
+        <div>
+          <h2>Historial de servicios</h2><p id="maintenance-summary"></p>
+          <p>El cuidado de tu vehículo, documentado.</p>
+        </div>
+        <button class="text-button" type="button" data-csv="maintenance">Exportar CSV</button>
+      </div>
+      <div id="maintenance-history" class="history"></div>
+    </article></div></section>
+<section id="panel-vehicle" class="panel vehicle-grid" hidden>
+    <article class="card">
+      <p class="eyebrow">DATOS AUTOMÁTICOS</p>
+      <h2>Conductor y vehículo</h2>
+      <dl id="vehicle-details" class="details"></dl>
+    </article>
+
+    <article class="card">
+      <p class="eyebrow">TU INFORMACIÓN</p><h2>Una sola bitácora</h2><p class="body-copy">Tus registros, el saldo y el próximo servicio se guardan en la nube y aparecen al abrir este sistema desde cualquier dispositivo.</p><hr>
+
+      <h3>Respaldo de los registros</h3><p class="body-copy">Exporta una copia con tus cargas, servicios, saldo y recordatorio de mantenimiento.</p><div class="form-actions">
+        <button id="backup" class="button secondary" type="button">Exportar respaldo</button>
+        <button id="restore" class="button secondary" type="button">Importar respaldo</button>
+        <input id="backup-file" type="file" accept="application/json,.json" hidden>
+      </div>
+
+      <hr>
+
+      <h3>Cómo se calcula</h3>
+      <p class="body-copy">
+        Recorrido: kilometraje actual menos el de la carga anterior.
+        Rendimiento: distancia entre dos llenados completos dividida entre los litros
+        agregados después del primero, incluyendo las cargas parciales.
+      </p>
+    </article>
+  </section>
+
+  <footer class="page-footer">
+    VisionFund <span>·</span> Reporte de recorrido y combustible
+  </footer>
+</main>
+
+<dialog id="report-dialog" aria-labelledby="report-title">
+  <div class="dialog-top">
+    <div>
+      <h2 id="report-title">Reporte listo</h2>
+      <p>Guárdalo o compártelo con la empresa.</p>
+    </div>
+    <button class="close-button" id="close-report" type="button" aria-label="Cerrar reporte">×</button>
+  </div>
+
+  <img id="report-image" alt="Reporte del registro seleccionado">
+
+  <div class="report-actions">
+    <button id="share-report" class="button primary" type="button">Compartir</button>
+    <button id="download-report" class="button secondary" type="button">Guardar imagen</button>
+    <button id="print-report" class="button secondary" type="button">Imprimir / PDF</button>
+  </div>
+</dialog>
+
+
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="setting-title">
+  <div class="dialog-top">
+    <h2 id="setting-title">Actualizar</h2>
+    <button type="button" id="close-settings" class="close-button" aria-label="Cerrar">×</button>
+  </div>
+  <form id="settings-form" class="settings-form">
+    <p id="setting-description" class="body-copy"></p>
+    <label>
+      <span id="setting-label">Valor</span>
+      <input id="setting-value" name="value" type="number" min="0" step="1" required>
+    </label>
+    <p id="setting-error" class="form-error" role="alert"></p>
+    <button class="button primary" type="submit">Guardar</button>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
