@@ -6,10 +6,16 @@
 <meta name="theme-color" content="#151c43">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Bitácora de combustible, recorridos y mantenimiento vehicular.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Bitácora vehicular | VisionFund</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/estilos.css?v=5-movil">
-<script src="js/app.js?v=6-carga" defer></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="imagenes/icon-192.png">
+<link rel="stylesheet" href="css/estilos.css">
+<script src="js/app.js" defer></script>
+<script src="js/pwa.js" defer></script>
 </head>
 <body>
 <aside class="sidebar">
@@ -18,11 +24,16 @@
   </a>
   <p class="sidebar-label">CONTROL VEHICULAR</p>
   <nav aria-label="Secciones">
-  <button type="button" class="nav-button active" data-tab="fuel" aria-pressed="true" aria-controls="panel-fuel"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 6h5v5H7zM15 13h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span class="nav-label">Gasolina</span></button>
-  <button type="button" class="nav-button" data-tab="maintenance" aria-pressed="false" aria-controls="panel-maintenance"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="m14 6 4 4M4 20l7-7a6 6 0 0 0 8-8l-4 4-3-3 4-4a6 6 0 0 0-8 8l-7 7a2 2 0 0 0 3 3Z"/></svg><span class="nav-label">Servicios</span></button>
-  <button type="button" class="nav-button" data-tab="history" aria-pressed="false" aria-controls="panel-history"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M4 5v5h5M4 10a8 8 0 1 1 0 5M12 7v5l3 2"/></svg><span class="nav-label">Historial</span></button>
-  <button type="button" class="nav-button" data-tab="vehicle" aria-pressed="false" aria-controls="panel-vehicle"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="m5 6-2 7v6h3v-3h12v3h3v-6l-2-7H5ZM3 12h18M6 6l1-3h10l1 3M6 14h2m8 0h2"/></svg><span class="nav-label">Mi vehículo</span></button>
-</nav>
+    <button type="button" class="nav-button active" data-tab="fuel" aria-pressed="true">
+      <span>01</span> Combustible
+    </button>
+    <button type="button" class="nav-button" data-tab="maintenance" aria-pressed="false">
+      <span>02</span> Mantenimiento
+    </button>
+    <button type="button" class="nav-button" data-tab="vehicle" aria-pressed="false">
+      <span>03</span> Mi vehículo
+    </button>
+  </nav>
   <div class="sidebar-footer">
     <span class="plate">HBJ151J</span>
     <p>Nissan · 2025</p>
@@ -35,7 +46,7 @@
     <div>
       <img class="mobile-logo" src="imagenes/logo.png" alt="VisionFund">
       <p class="eyebrow">BITÁCORA VEHICULAR</p>
-      <h1 id="page-title">Registrar gasolina</h1>
+      <h1>Cada recorrido cuenta.</h1>
       <p class="subtitle">Combustible y servicios, en un solo lugar.</p>
     </div>
     <button id="refresh" class="button secondary" type="button">↻ Actualizar</button>
@@ -45,34 +56,45 @@
     Preparando la bitácora…
   </div>
 
-  
+  <div class="period">
+    <label for="month">
+      Periodo de consulta
+      <input type="month" id="month">
+    </label>
+    <button id="all-months" type="button" class="text-button">Ver todo</button>
+    <span id="period-label"></span>
+  </div>
 
-  
-<section class="stats" aria-label="Resumen y recordatorios">
-  <article>
-    <span>Combustible</span>
-    <strong id="fuel-total">$0.00</strong>
-    <small id="fuel-count">0 cargas registradas</small>
-  </article>
-  <article>
-    <span>Litros cargados</span>
-    <strong id="liters-total">0 L</strong>
-    <small id="distance-total">Sin recorridos calculados</small>
-  </article>
-  <article class="editable-stat">
-    <span>Saldo de la tarjeta</span>
-    <strong id="fund-balance">Cargando…</strong>
-    <small>Disponible actual · todos los gastos nuevos</small>
-    <button type="button" class="stat-edit" data-setting="balance">Actualizar saldo</button>
-  </article>
-  <article class="editable-stat">
-    <span>Próximo servicio</span>
-    <strong id="service-km">Cargando…</strong>
-    <small>Recordatorio manual del kilometraje</small>
-    <button type="button" class="stat-edit" data-setting="service">Editar kilometraje</button>
-  </article>
-</section>
+  <section class="stats" aria-label="Resumen del periodo">
+    <article>
+      <span>Combustible</span>
+      <strong id="fuel-total">$0.00</strong>
+      <small id="fuel-count">0 cargas registradas</small>
+    </article>
+    <article>
+      <span>Litros cargados</span>
+      <strong id="liters-total">0 L</strong>
+      <small id="distance-total">Sin recorridos calculados</small>
+    </article>
+    <article>
+      <span>Mantenimiento</span>
+      <strong id="maintenance-total">$0.00</strong>
+      <small id="maintenance-count">0 servicios registrados</small>
+    </article>
+  </section>
 
+  <aside class="refill-notice" aria-label="Aviso de recargas">
+    <span class="refill-icon" aria-hidden="true">↻</span>
+    <p><strong>Recargas de combustible</strong><span>Los días 10 de cada mes.</span></p>
+  </aside>
+
+  <aside id="install-notice" class="install-notice" hidden>
+    <div>
+      <strong>Instala la bitácora en tu dispositivo</strong>
+      <span>Ábrela fácilmente desde tu pantalla de inicio.</span>
+    </div>
+    <button id="install-app" class="button primary" type="button">Instalar app</button>
+  </aside>
 
   <section id="panel-fuel" class="panel workspace">
     <article class="card form-card">
@@ -133,7 +155,16 @@
       </form>
     </article>
 
-    
+    <article class="card history-card">
+      <div class="history-heading">
+        <div>
+          <h2>Historial de cargas</h2>
+          <p>Consulta, corrige y comparte tus registros.</p>
+        </div>
+        <button class="text-button" type="button" data-csv="fuel">Exportar CSV</button>
+      </div>
+      <div id="fuel-history" class="history"></div>
+    </article>
   </section>
 
   <section id="panel-maintenance" class="panel workspace" hidden>
@@ -186,36 +217,19 @@
       </form>
     </article>
 
-    
-  </section>
-
-  <section id="panel-history" class="panel history-screen" aria-labelledby="history-title" hidden><div class="history-controls"><h2 id="history-title" tabindex="-1">Historial</h2><p>Consulta tus cargas y servicios, o comparte sus comprobantes.</p><div class="history-switch" role="group" aria-label="Tipo de registros"><button type="button" data-history="fuel" aria-pressed="true" aria-controls="history-fuel-panel" class="active">Gasolina</button><button type="button" data-history="maintenance" aria-pressed="false" aria-controls="history-maintenance-panel">Servicios</button></div><div class="period">
-    <label for="month">
-      Periodo de consulta
-      <input type="month" id="month">
-    </label>
-    <button id="all-months" type="button" class="text-button">Ver todo</button>
-    <span id="period-label"></span>
-  </div><p id="data-warning" class="hint" hidden></p></div><div id="history-fuel-panel"><article class="card history-card">
+    <article class="card history-card">
       <div class="history-heading">
         <div>
-          <h2>Historial de cargas</h2>
-          <p>Consulta, corrige y comparte tus registros.</p>
-        </div>
-        <button class="text-button" type="button" data-csv="fuel">Exportar CSV</button>
-      </div>
-      <div id="fuel-history" class="history"></div>
-    </article></div><div id="history-maintenance-panel" hidden><article class="card history-card">
-      <div class="history-heading">
-        <div>
-          <h2>Historial de servicios</h2><p id="maintenance-summary"></p>
+          <h2>Historial de servicios</h2>
           <p>El cuidado de tu vehículo, documentado.</p>
         </div>
         <button class="text-button" type="button" data-csv="maintenance">Exportar CSV</button>
       </div>
       <div id="maintenance-history" class="history"></div>
-    </article></div></section>
-<section id="panel-vehicle" class="panel vehicle-grid" hidden>
+    </article>
+  </section>
+
+  <section id="panel-vehicle" class="panel vehicle-grid" hidden>
     <article class="card">
       <p class="eyebrow">DATOS AUTOMÁTICOS</p>
       <h2>Conductor y vehículo</h2>
@@ -223,9 +237,25 @@
     </article>
 
     <article class="card">
-      <p class="eyebrow">TU INFORMACIÓN</p><h2>Una sola bitácora</h2><p class="body-copy">Tus registros, el saldo y el próximo servicio se guardan en la nube y aparecen al abrir este sistema desde cualquier dispositivo.</p><hr>
+      <p class="eyebrow">TU INFORMACIÓN</p>
+      <h2>Acceso y respaldo</h2>
 
-      <h3>Respaldo de los registros</h3><p class="body-copy">Exporta una copia con tus cargas, servicios, saldo y recordatorio de mantenimiento.</p><div class="form-actions">
+      <p class="body-copy">
+        Guarda tu enlace privado para abrir esta misma bitácora en otro dispositivo.
+        Quien tenga el enlace podrá consultar y modificar los registros.
+      </p>
+
+      <button id="access-link" class="button primary" type="button">Copiar mi enlace privado</button>
+
+      <hr>
+
+      <h3>Respaldo de los registros</h3>
+      <p class="body-copy">
+        El respaldo contiene tus cargas y servicios.
+        El enlace privado se guarda por separado.
+      </p>
+
+      <div class="form-actions">
         <button id="backup" class="button secondary" type="button">Exportar respaldo</button>
         <button id="restore" class="button secondary" type="button">Importar respaldo</button>
         <input id="backup-file" type="file" accept="application/json,.json" hidden>
@@ -265,22 +295,21 @@
   </div>
 </dialog>
 
-
-<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="setting-title">
+<dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
   <div class="dialog-top">
-    <h2 id="setting-title">Actualizar</h2>
-    <button type="button" id="close-settings" class="close-button" aria-label="Cerrar">×</button>
+    <div>
+      <h2 id="install-title">Instala la bitácora</h2>
+      <p id="install-description">Agrega la aplicación a tu dispositivo para abrirla desde tu pantalla de inicio.</p>
+    </div>
+    <button class="close-button" id="close-install" type="button" aria-label="Cerrar aviso">×</button>
   </div>
-  <form id="settings-form" class="settings-form">
-    <p id="setting-description" class="body-copy"></p>
-    <label>
-      <span id="setting-label">Valor</span>
-      <input id="setting-value" name="value" type="number" min="0" step="1" required>
-    </label>
-    <p id="setting-error" class="form-error" role="alert"></p>
-    <button class="button primary" type="submit">Guardar</button>
-  </form>
+  <div class="install-content">
+    <img src="imagenes/icon-192.png" alt="" width="72" height="72">
+    <p id="install-instructions">Toca el botón para instalar la aplicación.</p>
+    <button id="confirm-install" class="button primary" type="button">Instalar ahora</button>
+  </div>
 </dialog>
+
 <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
