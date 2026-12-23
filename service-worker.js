@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "visionfund-bitacora-v2";
+const CACHE_NAME = "visionfund-bitacora-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const APP_FILES = [
   "./css/estilos.css",
   "./js/app.js",
   "./js/pwa.js",
+  "./js/companion.js",
+  "./css/companion.css",
   "./imagenes/logo.png",
   "./imagenes/icon-192.png",
   "./imagenes/icon-512.png"
@@ -39,7 +41,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

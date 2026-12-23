@@ -851,6 +851,7 @@ function render() {
   showDataWarning(issues);
   for (const [kind, records] of [["fuel", filtered(fuels)], ["maintenance", visibleMaintenance]]) $(kind + "-history").innerHTML = records.length ? [...records].reverse().map(r => recordHTML(kind, r)).join("") : '<div class="empty"><strong>Aún no hay registros en este periodo.</strong>Agrega el primero o pulsa Ver todo.</div>';
   updateEstimate();
+  document.dispatchEvent(new CustomEvent("bitacora:render"));
 }
 
 
@@ -1072,6 +1073,7 @@ async function submitRecord(kind, event) {
 
     resetForm(kind);
     render();
+    document.dispatchEvent(new CustomEvent("bitacora:record-saved", {detail:{kind,id}}));
 
     toast("Registro guardado. El saldo disponible se actualizó.");
   } catch (error) {

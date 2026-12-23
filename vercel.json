@@ -1,0 +1,4 @@
+{
+  "crons": [{"path": "/api/backup", "schedule": "0 13 * * *"}],
+  "functions": {"api/media.js": {"maxDuration": 60}, "api/backup.js": {"maxDuration": 60}}
+}

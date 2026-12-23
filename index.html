@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="css/estilos.css">
 <script src="js/app.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<script src="js/companion.js" defer></script>
+<link rel="stylesheet" href="css/companion.css">
 </head>
 <body>
 <aside class="sidebar">
@@ -30,8 +32,9 @@
     <button type="button" class="nav-button" data-tab="maintenance" aria-pressed="false">
       <span>02</span> Mantenimiento
     </button>
+    <button type="button" class="nav-button" data-tab="history" aria-pressed="false"><span>03</span> Historial</button>
     <button type="button" class="nav-button" data-tab="vehicle" aria-pressed="false">
-      <span>03</span> Mi vehículo
+      <span>04</span> Mi vehículo
     </button>
   </nav>
   <div class="sidebar-footer">
@@ -46,16 +49,19 @@
     <div>
       <img class="mobile-logo" src="imagenes/logo.png" alt="VisionFund">
       <p class="eyebrow">BITÁCORA VEHICULAR</p>
-      <h1>Cada recorrido cuenta.</h1>
+      <h1 id="page-title">Registrar gasolina</h1>
       <p class="subtitle">Combustible y servicios, en un solo lugar.</p>
     </div>
     <button id="refresh" class="button secondary" type="button">↻ Actualizar</button>
   </header>
 
+  <div class="companion-entry"><button id="open-companion" class="button secondary" type="button">Fotos, recordatorios y tarjeta</button><span id="dashboard-countdown" role="status"></span></div>
+
   <div id="status" class="status" role="status" aria-live="polite">
     Preparando la bitácora…
   </div>
 
+  <div id="data-warning" class="status error" hidden></div>
   <div class="period">
     <label for="month">
       Periodo de consulta
@@ -76,17 +82,10 @@
       <strong id="liters-total">0 L</strong>
       <small id="distance-total">Sin recorridos calculados</small>
     </article>
-    <article>
-      <span>Mantenimiento</span>
-      <strong id="maintenance-total">$0.00</strong>
-      <small id="maintenance-count">0 servicios registrados</small>
-    </article>
+    <article><span>Saldo de la tarjeta</span><strong id="fund-balance">Cargando…</strong><small>Disponible actual · gastos nuevos</small><button class="button secondary" type="button" data-setting="balance">Actualizar saldo</button></article>
+    <article><span>Próximo servicio</span><strong id="service-km">Cargando…</strong><small>Recordatorio manual del kilometraje</small><button class="button secondary" type="button" data-setting="service">Editar kilometraje</button></article>
   </section>
 
-  <aside class="refill-notice" aria-label="Aviso de recargas">
-    <span class="refill-icon" aria-hidden="true">↻</span>
-    <p><strong>Recargas de combustible</strong><span>Los días 10 de cada mes.</span></p>
-  </aside>
 
   <aside id="install-notice" class="install-notice" hidden>
     <div>
@@ -155,16 +154,7 @@
       </form>
     </article>
 
-    <article class="card history-card">
-      <div class="history-heading">
-        <div>
-          <h2>Historial de cargas</h2>
-          <p>Consulta, corrige y comparte tus registros.</p>
-        </div>
-        <button class="text-button" type="button" data-csv="fuel">Exportar CSV</button>
-      </div>
-      <div id="fuel-history" class="history"></div>
-    </article>
+
   </section>
 
   <section id="panel-maintenance" class="panel workspace" hidden>
@@ -177,6 +167,7 @@
         </div>
       </div>
 
+      <button id="open-invoice" type="button" class="button secondary">Subir factura y leer servicio</button>
       <form id="maintenance-form">
         <div class="form-grid">
           <label class="full">
@@ -217,7 +208,19 @@
       </form>
     </article>
 
-    <article class="card history-card">
+
+  </section>
+
+  <section id="panel-history" class="panel" hidden><article class="card"><h2>Historial de registros</h2><p id="maintenance-summary"></p><div class="companion-actions"><button class="button secondary" type="button" data-history="fuel">Gasolina</button><button class="button secondary" type="button" data-history="maintenance">Servicios</button></div></article><section id="history-fuel-panel">    <article class="card history-card">
+      <div class="history-heading">
+        <div>
+          <h2>Historial de cargas</h2>
+          <p>Consulta, corrige y comparte tus registros.</p>
+        </div>
+        <button class="text-button" type="button" data-csv="fuel">Exportar CSV</button>
+      </div>
+      <div id="fuel-history" class="history"></div>
+    </article></section><section id="history-maintenance-panel" hidden>    <article class="card history-card">
       <div class="history-heading">
         <div>
           <h2>Historial de servicios</h2>
@@ -226,9 +229,7 @@
         <button class="text-button" type="button" data-csv="maintenance">Exportar CSV</button>
       </div>
       <div id="maintenance-history" class="history"></div>
-    </article>
-  </section>
-
+    </article></section></section>
   <section id="panel-vehicle" class="panel vehicle-grid" hidden>
     <article class="card">
       <p class="eyebrow">DATOS AUTOMÁTICOS</p>
@@ -240,19 +241,14 @@
       <p class="eyebrow">TU INFORMACIÓN</p>
       <h2>Acceso y respaldo</h2>
 
-      <p class="body-copy">
-        Guarda tu enlace privado para abrir esta misma bitácora en otro dispositivo.
-        Quien tenga el enlace podrá consultar y modificar los registros.
-      </p>
-
-      <button id="access-link" class="button primary" type="button">Copiar mi enlace privado</button>
+      <p class="body-copy">Bitácora personal compartida entre tus dispositivos. Abre la misma dirección para consultar tus cargas y servicios, sin crear una cuenta.</p>
 
       <hr>
 
       <h3>Respaldo de los registros</h3>
       <p class="body-copy">
         El respaldo contiene tus cargas y servicios.
-        El enlace privado se guarda por separado.
+
       </p>
 
       <div class="form-actions">
@@ -308,6 +304,20 @@
     <p id="install-instructions">Toca el botón para instalar la aplicación.</p>
     <button id="confirm-install" class="button primary" type="button">Instalar ahora</button>
   </div>
+</dialog>
+
+
+<dialog id="settings-dialog" aria-labelledby="setting-title"><div class="dialog-top"><h2 id="setting-title">Actualizar dato</h2><button type="button" id="close-settings" class="close-button" aria-label="Cerrar ajuste">×</button></div><p id="setting-description"></p><form id="settings-form"><label><span id="setting-label">Valor</span><input id="setting-value" type="number" required></label><p id="setting-error" class="form-error" role="alert"></p><button class="button primary" type="submit">Guardar</button></form></dialog>
+<dialog id="companion" class="companion-dialog" aria-labelledby="companion-title">
+  <header class="companion-header"><div><p class="eyebrow">TU VEHÍCULO A LA MANO</p><h2 id="companion-title">Fotos y asistencia</h2></div><button id="close-companion" type="button" aria-label="Cerrar">Cerrar</button></header>
+  <p id="companion-message" role="status" aria-live="polite">Toma tus fotos y organiza los comprobantes del vehículo.</p>
+  <section class="companion-box reminder-box"><h3>Foto del tablero · cada día 10</h3><p>Guarda la foto del mes y compártela con Claudia, Gasolina y TAG.</p><div class="companion-actions"><button id="calendar-reminder" type="button">Añadir aviso al calendario</button><a href="https://wa.me/525534000406?text=Hola%2C%20env%C3%ADo%20la%20foto%20del%20kilometraje%20de%20HBJ151J." target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a></div><small>Adjunta la foto antes de enviar. Guardarla aquí no la envía por WhatsApp.</small></section>
+  <section class="companion-box"><h3>Guardar una foto</h3><form id="photo-form"><div class="companion-fields"><label>Tipo<select id="photo-kind"><option value="dashboard">Tablero / kilometraje</option><option value="invoice">Factura de servicio</option></select></label><label>Estado para la marca de agua<select id="photo-state" required><option value="Guerrero">Guerrero</option><option value="Oaxaca">Oaxaca</option><option value="Ciudad de México">Ciudad de México</option><option value="Estado de México">Estado de México</option><option value="Puebla">Puebla</option><option value="Morelos">Morelos</option><option value="Chiapas">Chiapas</option><option value="Veracruz">Veracruz</option><option value="México · estado no indicado">Estado no indicado</option></select></label></div><label>Tomar foto con la cámara<input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><label>O elegir una foto guardada<input id="photo-gallery-file" type="file" accept="image/jpeg,image/png,image/webp"></label><small>Selecciona el estado manualmente. Se añade la fecha actual de registro; no se guarda tu ubicación GPS.</small><img id="photo-preview" class="photo-preview" alt="Vista previa de la foto seleccionada" hidden><label>Descripción opcional<input id="photo-note" maxlength="300" placeholder="Ej. Servicio de diciembre"></label><button id="photo-save" type="submit">Guardar foto con marca de agua</button></form></section>
+  <section id="invoice-review" class="companion-box" hidden><h3>Revisar lectura de la factura</h3><p>La sugerencia puede contener errores. Corrige el texto antes de usarlo. El costo y kilometraje se confirman en el formulario.</p><label>Servicio leído<textarea id="invoice-suggestion" rows="5" maxlength="620"></textarea></label><button id="invoice-use" type="button">Usar texto revisado en el servicio</button></section>
+  <section class="companion-box"><div class="companion-actions"><h3>Mis fotos</h3><button id="refresh-photos" type="button">Actualizar fotos</button></div><label>Mostrar<select id="photo-filter"><option value="">Todas las fotos</option><option value="dashboard">Tablero</option><option value="invoice">Facturas</option></select></label><div id="photo-gallery"></div></section>
+  <section class="companion-box fuel-help"><h3>Consultar tarjeta de combustible</h3><a class="call-fuel" href="tel:+525558149393">Llamar · 55 5814 9393</a><p>Al contestar: oprime 1, introduce tu tarjeta y después su vencimiento.</p><button type="button" data-copy="1">Copiar opción 1</button><details><summary>Guardar tarjeta en este teléfono</summary><p>Se cifra con tu clave y solo queda en este navegador. No se sincroniza con otros equipos. Si pierdes la clave tendrás que registrarla otra vez.</p><form id="card-form"><label>Número de tarjeta<input name="card" type="password" inputmode="numeric" autocomplete="off" required maxlength="19"></label><label>Vencimiento<input name="expiry" placeholder="MM/AA" inputmode="numeric" autocomplete="off" required maxlength="5"></label><label>Clave para protegerla<input name="password" type="password" autocomplete="new-password" required minlength="8"></label><button type="submit">Guardar cifrada</button></form></details><label>Clave para copiar datos<input id="card-unlock" type="password" autocomplete="off"></label><div class="companion-actions"><button type="button" data-card="number">Copiar tarjeta</button><button type="button" data-card="expiry">Copiar vencimiento</button><button id="forget-card" type="button">Borrar tarjeta local</button></div></section>
+  <section class="companion-box"><h3>Respaldos cada 10 días</h3><p id="backup-countdown"></p><p>El servidor respalda los registros ya guardados y las referencias de las fotos. No toma fotos nuevas ni envía mensajes. Las imágenes permanecen en Cloudinary y son accesibles mediante su enlace.</p><div id="backup-list" class="companion-actions"></div></section>
+  <details class="companion-box"><summary>Configurar fotos e IA</summary><p>Para subidas firmadas y lectura de facturas usa la clave de acceso configurada en Vercel. Como alternativa, introduce tu cloud name y preset unsigned. Un preset unsigned genera imágenes accesibles mediante su enlace.</p><form id="media-config"><label>Cloud name (opcional)<input name="cloud" autocomplete="off"></label><label>Upload preset unsigned (opcional)<input name="preset" autocomplete="off"></label><label>Clave de acceso a funciones de servidor<input name="accessKey" type="password" autocomplete="off"></label><button type="submit">Guardar configuración</button></form></details>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
